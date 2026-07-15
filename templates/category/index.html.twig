@@ -1,32 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Category index{% endblock %}
+{% block title %}Catégories{% endblock %}
 
 {% block body %}
-    <h1>Category index</h1>
+    <h1 class="mb-4">Catégories</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Name</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
         {% for category in categories %}
-            <tr>
-                <td>{{ category.id }}</td>
-                <td>{{ category.name }}</td>
-                <td>
-                    <a href="{{ path('app_category_show', {'id': category.id}) }}">show</a>
-                </td>
-            </tr>
+            <div class="col">
+                <a href="{{ path('app_category_show', {'id': category.id}) }}" class="card h-100 text-decoration-none shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-body">{{ category.name }}</h5>
+                    </div>
+                </a>
+            </div>
         {% else %}
-            <tr>
-                <td colspan="3">no records found</td>
-            </tr>
+            <p class="text-muted">Aucune catégorie pour le moment.</p>
         {% endfor %}
-        </tbody>
-    </table>
+    </div>
 {% endblock %}

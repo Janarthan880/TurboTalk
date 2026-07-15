@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Top recherches{% endblock %}
+{% block body %}
+  <h1>Top recherches</h1>
+  <table class="table">
+    <thead><tr><th>#</th><th>Requête</th><th>Occurrences</th></tr></thead>
+    <tbody>
+    {% for row in top %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ row.query }}</td>
+        <td>{{ row.count }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Aucune donnée encore.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

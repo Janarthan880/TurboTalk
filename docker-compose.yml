@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:80"
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "mysql://root:root@mysql:3306/turbotalk?serverVersion=8&charset=utf8mb4"
+      REDIS_URL: "redis://redis:6379"
+      MESSENGER_TRANSPORT_DSN: "in-memory://"
+      # Reprends ta vraie config Mailtrap ici (celle de ton .env)
+      MAILER_DSN: "${MAILER_DSN:-smtp://localhost}"
+    volumes:
+      - uploads_data:/var/www/html/public/uploads
+    depends_on:
+      - mysql
+      - redis
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: turbotalk
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+
+volumes:
+  mysql_data:
+  uploads_data:

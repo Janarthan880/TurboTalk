@@ -33,9 +33,11 @@ class ProfileController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-             $plainPassword = $form ->get('plainPassword')->getData();
-           $hashPassword = $passwordHasher->hashPassword($user, $plainPassword);
-           $user->setPassword($hashPassword);
+            $plainPassword = $form->get('plainPassword')->getData();
+
+            if (!empty($plainPassword)) {
+                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            }
 
             $entityManager->flush();
 

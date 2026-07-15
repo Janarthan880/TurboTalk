@@ -68,15 +68,41 @@ class ArticleRepository extends ServiceEntityRepository
 
 
   /**
-   * @return Article[] Returns an array of Article objects
-   */
-   public function findBySearch(string $text): array
-  {
-     return $this->createQueryBuilder('a')
-         ->andWhere('a.content LIKE :val')
-        ->setParameter('val', "%$text%")
-         ->getQuery()
-         ->getResult()
-    ;
-  }
+     * Recherche des articles par mot-clé (titre + contenu).
+     *
+     * @param string|null $text Mot-clé de recherche (null ou vide = aucun résultat)
+     * @return Article[]
+     */
+    /**
+     * Retourne les derniers articles publiés, du plus récent au plus ancien.
+     *
+     * @return Article[]
+     */
+    public function findLatest(int $limit = 6): array
+    {
+        return $this->createQueryBuilder('a')
+            ->orderBy('a.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function findBySearch(?string $text): array
+    {
+        $text = trim((string) $text);
+
+        if ($text === '') {
+          
+            return [];
+        }
+
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.title LIKE :val OR a.content LIKE :val')
+            ->setParameter('val', '%'.$text.'%')
+            ->orderBy('a.id', 'DESC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
 }

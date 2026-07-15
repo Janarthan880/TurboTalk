@@ -21,6 +21,8 @@ class CommentController extends AbstractController
     #[Route('/new', name: 'app_comment_new', methods: ['GET', 'POST'])]
     public function new(Request $request, Article $article, EntityManagerInterface $entityManager): Response
     {
+        $this->denyAccessUnlessGranted('ROLE_USER');
+
         $comment = new Comment();
         $comment->setCreatedAt(new DateTimeImmutable());
         $comment->setUser($this->getUser());
@@ -43,5 +45,30 @@ class CommentController extends AbstractController
         ]);
     }
 
-   
+    // Suppression réservée à l'auteur du commentaire ou à un admin.
+    // On récupère le commentaire "à la main" (pas de ParamConverter) car le
+    // paramètre {id} de la route est déjà pris par l'article dans le préfixe.
+    #[Route('/{commentId}/delete', name: 'app_comment_delete', methods: ['POST'])]
+    public function delete(Request $request, int $id, int $commentId, CommentRepository $commentRepository, EntityManagerInterface $entityManager): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_USER');
+
+        $comment = $commentRepository->find($commentId);
+
+        if (!$comment) {
+            throw $this->createNotFoundException('Commentaire introuvable.');
+        }
+
+        if ($comment->getUser() !== $this->getUser() && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('Tu ne peux supprimer que tes propres commentaires.');
+        }
+
+        if ($this->isCsrfTokenValid('delete_comment'.$comment->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($comment);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_article_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+    }
+
 }

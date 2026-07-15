@@ -1,33 +1,57 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Article{% endblock %}
+{% block title %}{{ article.title }}{% endblock %}
 
 {% block body %}
-    <h1>Article</h1>
+    <div class="card shadow-sm mb-4">
+        {% if article.imageName %}
+            <img src="{{ asset('uploads/articles/' ~ article.imageName) }}" class="card-img-top" alt="{{ article.title }}" style="max-height: 400px; object-fit: cover;">
+        {% endif %}
+        <div class="card-body">
+            <h1 class="card-title">{{ article.title }}</h1>
+            {% if article.category %}
+                <span class="badge bg-secondary mb-2">{{ article.category.name }}</span>
+            {% endif %}
+            <p class="card-text">{{ article.content|nl2br }}</p>
+            <p class="text-muted">Par {{ article.user ? article.user.pseudo : 'Utilisateur supprimé' }}</p>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ article.id }}</td>
-            </tr>
-            <tr>
-                <th>Title</th>
-                <td>{{ article.title }}</td>
-            </tr>
-            <tr>
-                <th>Content</th>
-                <td>{{ article.content }}</td>
-            </tr>
-        </tbody>
-    </table>
-    <div>
-    <a href="{{ path('app_comment_new', {'id': article.id}) }}"> Ajouter un commentaire </a>
+            {% if app.user and (app.user == article.user or is_granted('ROLE_ADMIN')) %}
+                <form action="{{ path('app_article_delete', { id: article.id }) }}" method="post" onsubmit="return confirm('Supprimer définitivement cet article ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_article' ~ article.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer l'article</button>
+                </form>
+            {% endif %}
+        </div>
     </div>
-    <div>
+
+    <div class="mb-4">
+        {% if app.user %}
+            <form action="{{ path('app_article_like', { id: article.id }) }}" method="post" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('like' ~ article.id) }}">
+                <button type="submit" class="btn btn-outline-primary">
+                    {% if liked %}💙 Je n'aime plus{% else %}🤍 J'aime{% endif %} ({{ likeCount }})
+                </button>
+            </form>
+        {% else %}
+            <p>❤️ {{ likeCount }} like(s) — <a href="{{ path('app_login') }}">Connecte-toi</a> pour liker</p>
+        {% endif %}
+    </div>
+
+    <h3>Commentaires</h3>
+    <a href="{{ path('app_comment_new', {'id': article.id}) }}" class="btn btn-sm btn-outline-secondary mb-3">Ajouter un commentaire</a>
+
     {% for comment in comments %}
-    <div>{{ comment.user.email }} a dit</div>
-    <div>{{ comment.content }}</div>
+        <div class="border rounded p-2 mb-2">
+            <strong>{{ comment.user ? comment.user.pseudo : 'Utilisateur supprimé' }}</strong>
+            <p class="mb-0">{{ comment.content }}</p>
+            {% if app.user and (app.user == comment.user or is_granted('ROLE_ADMIN')) %}
+                <form action="{{ path('app_comment_delete', { id: article.id, commentId: comment.id }) }}" method="post" onsubmit="return confirm('Supprimer ce commentaire ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_comment' ~ comment.id) }}">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0">Supprimer</button>
+                </form>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="text-muted">Aucun commentaire pour le moment.</p>
     {% endfor %}
-    </div>
-{% endblock %} 
+{% endblock %}

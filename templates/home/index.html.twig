@@ -1,7 +1,39 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}TurboTalk — Le blog auto{% endblock %}
 
 {% block body %}
-<h1>HELLO</h1>
+    <div class="p-5 mb-4 bg-dark text-white rounded-3">
+        <h1 class="display-5 fw-bold">🚗 TurboTalk</h1>
+        <p class="col-md-8 fs-4">Actus, essais et discussions autour de l'automobile.</p>
+        {% if not app.user %}
+            <a class="btn btn-primary btn-lg" href="{{ path('app_register') }}">Rejoindre la communauté</a>
+        {% endif %}
+    </div>
+
+    <h2 class="mb-3">Derniers articles</h2>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for article in articles %}
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    {% if article.imageName %}
+                        <img src="{{ asset('uploads/articles/' ~ article.imageName) }}" class="card-img-top" alt="{{ article.title }}" style="height: 180px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ article.title }}</h5>
+                        {% if article.category %}
+                            <span class="badge bg-secondary mb-2">{{ article.category.name }}</span>
+                        {% endif %}
+                        <p class="card-text">{{ article.content|length > 120 ? article.content|slice(0, 120) ~ '…' : article.content }}</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="{{ path('app_article_show', {id: article.id}) }}" class="btn btn-outline-primary btn-sm">Lire l'article</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucun article pour le moment. {% if app.user %}<a href="{{ path('app_article_new') }}">Écris le premier !</a>{% endif %}</p>
+        {% endfor %}
+    </div>
 {% endblock %}

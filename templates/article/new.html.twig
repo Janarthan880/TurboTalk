@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Écrire un article{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Écrire un nouvel article</h1>
+
+    {{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'class': 'card p-4 shadow-sm'}}) }}
+        {{ form_row(form.title, {'attr': {'class': 'form-control'}}) }}
+        {{ form_row(form.content, {'attr': {'class': 'form-control'}}) }}
+        {{ form_row(form.category, {'attr': {'class': 'form-select'}}) }}
+        {{ form_row(form.imageFile) }}
+
+        <button type="submit" class="btn btn-primary mt-3">Publier</button>
+    {{ form_end(form) }}
+{% endblock %}

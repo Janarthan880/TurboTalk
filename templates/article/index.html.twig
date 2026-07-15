@@ -1,0 +1,28 @@
+<h1>Articles</h1>
+
+<form method="get" action="{{ path('app_article_index') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Rechercher..." />
+  <button type="submit">Rechercher</button>
+</form>
+
+<ul>
+  {% for a in items %}
+    <li>
+      <a href="{{ path('app_article_show', {id: a.id}) }}">{{ a.title ?? ('Article #' ~ a.id) }}</a>
+    </li>
+  {% else %}
+    <li>Aucun article.</li>
+  {% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav>
+  {% for p in 1..pages %}
+    {% if p == page %}
+      <strong>[{{ p }}]</strong>
+    {% else %}
+      <a href="{{ path('app_article_index', {page: p, q: q}) }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}

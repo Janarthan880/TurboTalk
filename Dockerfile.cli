@@ -1,0 +1,20 @@
+# PHP CLI (pas de serveur web embarqué)
+FROM php:8.4-cli
+
+# Paquets utiles + extensions PHP nécessaires à Symfony
+RUN apt-get update && apt-get install -y \
+    git unzip libicu-dev libzip-dev zlib1g-dev libpng-dev libonig-dev \
+ && docker-php-ext-install intl pdo_mysql zip \
+ && rm -rf /var/lib/apt/lists/*
+
+# Composer (global)
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Dossier de travail
+WORKDIR /app
+
+# Expose le port utilisé par le serveur PHP intégré
+EXPOSE 8000
+
+# Commande par défaut : serveur PHP intégré pointant sur /public
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]

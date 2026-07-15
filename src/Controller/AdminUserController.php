@@ -32,13 +32,20 @@ class AdminUserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-           $plainPassword = $form ->get('plainPassword')->getData();
-           $hashPassword = $passwordHasher->hashPassword($user, $plainPassword);
-           $user->setPassword($hashPassword);
-            $entityManager->persist($user);
-            $entityManager->flush();
+            $plainPassword = $form->get('plainPassword')->getData();
 
-            return $this->redirectToRoute('app_admin_user_index', [], Response::HTTP_SEE_OTHER);
+            // Un nouvel utilisateur doit obligatoirement avoir un mot de passe.
+            if (empty($plainPassword)) {
+                $form->get('plainPassword')->addError(
+                    new \Symfony\Component\Form\FormError('Le mot de passe est obligatoire pour un nouvel utilisateur.')
+                );
+            } else {
+                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+                $entityManager->persist($user);
+                $entityManager->flush();
+
+                return $this->redirectToRoute('app_admin_user_index', [], Response::HTTP_SEE_OTHER);
+            }
         }
 
         return $this->renderForm('admin_user/new.html.twig', [
@@ -52,27 +59,6 @@ class AdminUserController extends AbstractController
     {
         return $this->render('admin_user/show.html.twig', [
             'user' => $user,
-        ]);
-    }
-
-    #[Route('/{id}/edit', name: 'app_admin_user_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager,UserPasswordHasherInterface $passwordHasher): Response
-    {
-        $form = $this->createForm(UserType::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-             $plainpassword = $form ->get('plainpassword')->getData();
-           $hashPassword = $passwordHasher->hashPassword($user, $plainpassword);
-           $user->setPassword($hashPassword);
-            $entityManager->flush();
-
-            return $this->redirectToRoute('app_admin_user_index', [], Response::HTTP_SEE_OTHER);
-        }
-
-        return $this->renderForm('admin_user/edit.html.twig', [
-            'user' => $user,
-            'form' => $form,
         ]);
     }
 

@@ -1,0 +1,14 @@
+/vendor/
+/var/cache/*
+/var/log/*
+!/var/cache/.gitkeep
+!/var/log/.gitkeep
+.env.local
+.env.*.local
+.idea/
+.vscode/
+*.swp
+*.swo
+/node_modules/
+.git/
+.gitignore

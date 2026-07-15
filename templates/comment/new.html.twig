@@ -1,10 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Comment{% endblock %}
+{% block title %}Ajouter un commentaire{% endblock %}
 
 {% block body %}
-    <h1>Create new Comment</h1>
-
-    {{ include('comment/_form.html.twig') }}
-
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h1 class="h3 mb-3">Ajouter un commentaire</h1>
+            {{ include('comment/_form.html.twig') }}
+        </div>
+    </div>
 {% endblock %}
