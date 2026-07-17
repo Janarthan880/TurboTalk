@@ -8,6 +8,9 @@ services:
       DATABASE_URL: "mysql://root:root@mysql:3306/turbotalk?serverVersion=8&charset=utf8mb4"
       REDIS_URL: "redis://redis:6379"
       MESSENGER_TRANSPORT_DSN: "in-memory://"
+      # Vraie valeur nécessaire ici (pas celle, bidon, de .env versionné) pour
+      # que Docker puisse déchiffrer la clé privée générée avec cette phrase.
+      JWT_PASSPHRASE: "2f23af38a4f2839037bf4208fde4afb405c35ce5c53b28397fdccdd1d449ac71"
       # Reprends ta vraie config Mailtrap ici (celle de ton .env)
       MAILER_DSN: "${MAILER_DSN:-smtp://localhost}"
     volumes:

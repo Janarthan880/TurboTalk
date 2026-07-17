@@ -4,8 +4,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                // Récupère la dernière version du code (déjà fait automatiquement
-                // par Jenkins avant ce stage, mais explicite ici pour la clarté)
+                
                 checkout scm
             }
         }
@@ -18,9 +17,7 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                // Redémarre les conteneurs avec la nouvelle image. Les données
-                // (base de données, images uploadées) sont conservées grâce
-                // aux volumes Docker nommés définis dans docker-compose.yml.
+                
                 sh 'docker compose up -d'
             }
         }

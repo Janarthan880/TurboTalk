@@ -13,9 +13,6 @@ use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
-// Formulaire de création/édition d'article côté utilisateur inscrit (front).
-// Contrairement à ArticleType (admin), on ne propose PAS de choisir l'auteur :
-// il est fixé automatiquement dans le contrôleur avec l'utilisateur connecté.
 class Article1Type extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
